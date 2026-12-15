@@ -149,7 +149,7 @@ def read_branch_file(path, branch, products, issues, counts):
     fname = path.name
     if h is None:
         issues.append((fname, None, "No header row found", "File left out", ""))
-        return [], None
+        return [], None, None
 
     def flag(kind, row_no, value=""):
         counts[(fname, kind)] += 1
@@ -207,7 +207,7 @@ def read_branch_file(path, branch, products, issues, counts):
         got.append({"date": d, "branch": branch, "sku": sku, "in": qi, "out": qo, "file": fname, "row": row_no})
 
     if not got:
-        return [], None
+        return [], None, h
     main_month = Counter((g["date"].year, g["date"].month) for g in got).most_common(1)[0][0]
     keep = []
     for g in got:
@@ -215,7 +215,7 @@ def read_branch_file(path, branch, products, issues, counts):
             flag("Date outside the file's month", g["row"], g["date"].strftime("%d %b %Y"))
         else:
             keep.append(g)
-    return keep, main_month
+    return keep, main_month, h
 
 
 # ---------- numbers ----------
@@ -592,43 +592,83 @@ def write_report(out, items, moves, files, issues, counts, products, branches, r
     wb.close()
 
 
+class InputError(Exception):
+    """A problem with the input folder, worded for the person who made it."""
+
+
+def run(folder, out, progress=None):
+    """Read every file in `folder`, write the report to `out` and return a short summary.
+    `progress(done, total, name)` is called after each file (used by the web version)."""
+    folder, out = Path(folder), Path(out)
+    paths = sorted(p for p in folder.iterdir() if p.suffix.lower() in (".xlsx", ".xlsm") and not p.name.startswith("~$"))
+    masters = [p for p in paths if is_master(p)]
+    if not masters:
+        raise InputError("No master file found: a workbook with a 'Products' sheet.")
+    products, branches, opening, opening_date = read_master(masters[0])
+
+    moves, files, issues, counts = [], [], [], Counter()
+    todo = [p for p in paths if p not in masters]
+    for k, p in enumerate(todo):
+        b = which_branch(p, branches)
+        if b is None:
+            issues.append((p.name, None, "Warehouse not recognised from the file name", "File left out", ""))
+            files.append({"file": p.name, "branch": None, "month": None, "header": None, "used": 0})
+        else:
+            got, month, h = read_branch_file(p, b, products, issues, counts)
+            files.append({"file": p.name, "branch": b, "month": date(*month, 1).strftime("%b %Y") if month else None,
+                          "header": h + 1 if h is not None else None, "used": len(got)})
+            moves += [m for m in got if opening_date is None or m["date"] > opening_date]
+        if progress:
+            progress(k + 1, len(todo), p.name)
+    if not moves:
+        raise InputError("No usable rows found in the warehouse files.")
+    files.sort(key=lambda f: (f["branch"] or "~", datetime.strptime(f["month"], "%b %Y") if f["month"] else datetime.max))
+
+    report_date = max(m["date"] for m in moves)
+    items = compute(moves, products, branches, opening, report_date, DEFAULT_CYCLE)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    write_report(out, items, moves, files, issues, counts, products, branches, report_date)
+    return summarise(items, moves, files, issues, counts, branches, report_date)
+
+
+def summarise(items, moves, files, issues, counts, branches, report_date):
+    by_kind = Counter()
+    for (_, kind), n in counts.items():
+        by_kind[kind] += n
+    order = sorted((it for it in items if it["order"] > 0),
+                   key=lambda it: (STATUS_ORDER.index(it["status"]), it["days_left"] or 0))
+    return {
+        "report_date": report_date.isoformat(),
+        "rows": len(moves),
+        "files": len(files),
+        "files_left_out": sum(1 for f in files if not f["used"]),
+        "status": {s: sum(1 for it in items if it["status"] == s) for s in STATUS_ORDER},
+        "order_value": sum(it["order"] * it["cost"] for it in items),
+        "over_value": sum(it["spare"] * it["cost"] for it in items),
+        "branches": [{
+            "name": b,
+            **{s: sum(1 for it in items if it["branch"] == b and it["status"] == s) for s in STATUS_ORDER},
+            "order_value": sum(it["order"] * it["cost"] for it in items if it["branch"] == b),
+        } for b, _ in branches],
+        "to_order": [{
+            "branch": it["branch"], "sku": it["sku"], "name": it["name"], "onhand": it["onhand"],
+            "status": it["status"], "order": it["order"], "spare_elsewhere": it["spare_elsewhere"],
+        } for it in order],
+        "fixes": [{"issue": k, "done": FIX[k], "rows": by_kind[k]} for k in FIX if by_kind[k]],
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("folder", type=Path)
     ap.add_argument("-o", "--out", type=Path, default=Path("Stock reorder report.xlsx"))
     a = ap.parse_args()
-
-    paths = sorted(p for p in a.folder.iterdir() if p.suffix.lower() in (".xlsx", ".xlsm") and not p.name.startswith("~$"))
-    masters = [p for p in paths if is_master(p)]
-    if not masters:
-        sys.exit("No master file (a workbook with a 'Products' sheet) in the folder.")
-    products, branches, opening, opening_date = read_master(masters[0])
-
-    moves, files, issues, counts = [], [], [], Counter()
-    for p in paths:
-        if p in masters:
-            continue
-        b = which_branch(p, branches)
-        if b is None:
-            issues.append((p.name, None, "Warehouse not recognised from the file name", "File left out", ""))
-            files.append({"file": p.name, "branch": None, "month": None, "header": None, "used": 0})
-            continue
-        got, month = read_branch_file(p, b, products, issues, counts)
-        hrow = find_header([list(r) for r in load_workbook(p, read_only=True).worksheets[0].iter_rows(values_only=True)])[0]
-        files.append({"file": p.name, "branch": b, "month": date(*month, 1).strftime("%b %Y") if month else None,
-                      "header": hrow + 1 if hrow is not None else None, "used": len(got)})
-        moves += [m for m in got if opening_date is None or m["date"] > opening_date]
-    if not moves:
-        sys.exit("No usable rows found.")
-    files.sort(key=lambda f: (f["branch"] or "~", datetime.strptime(f["month"], "%b %Y") if f["month"] else datetime.max))
-
-    report_date = max(m["date"] for m in moves)
-    items = compute(moves, products, branches, opening, report_date, DEFAULT_CYCLE)
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    write_report(a.out, items, moves, files, issues, counts, products, branches, report_date)
-    st = Counter(it["status"] for it in items)
-    print(f"{len(moves):,} rows from {len(files)} files -> {a.out}")
-    print("  " + ", ".join(f"{k}: {st[k]}" for k in STATUS_ORDER), f"| issues listed: {len(issues)}")
+    try:
+        s = run(a.folder, a.out)
+    except InputError as e:
+        sys.exit(str(e))
+    print(f"{s['rows']:,} rows from {s['files']} files -> {a.out}")
+    print("  " + ", ".join(f"{k}: {v}" for k, v in s["status"].items()), f"| issues listed: {sum(f['rows'] for f in s['fixes'])}")
 
 
 if __name__ == "__main__":
