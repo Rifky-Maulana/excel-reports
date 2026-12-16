@@ -1,0 +1,464 @@
+{
+ "lines": [
+  {
+   "desc": "TRSF E-BANKING CR 0111/8238/FTSCY/WS93935 CLNT H INV-2026-1024",
+   "amount": 3690750,
+   "invoices": [
+    "INV-2026-1024"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 553 CLIENT B pembayaran inv 1022",
+   "amount": 4551000,
+   "invoices": [
+    "INV-2026-1022"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0111/7660/FTSCY/WS23540 CLIENT D INV-2026-1028",
+   "amount": 8011500,
+   "invoices": [
+    "INV-2026-1028"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "KR OTOMATIS LLG-623363 CLIENT Q",
+   "amount": 2192250,
+   "invoices": [
+    "INV-2026-1021"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 451 BUDI SANTOSO INV-2026-1029",
+   "amount": 5880500,
+   "invoices": [
+    "INV-2026-1029"
+   ],
+   "rule": "Transfer fee"
+  },
+  {
+   "desc": "BIAYA ADM",
+   "amount": 15000,
+   "invoices": [],
+   "rule": "Outgoing"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0311/6236/FTSCY/WS87057 CLIENT B INV 1016",
+   "amount": 14790750,
+   "invoices": [
+    "INV-2026-1016"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0311/5793/FTSCY/WS55743 CLIENT T INV-2026-1020",
+   "amount": 5883000,
+   "invoices": [
+    "INV-2026-1020"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0311/1343/FTSCY/WS97071 CLIENT P INV-2026-1018",
+   "amount": 9973500,
+   "invoices": [
+    "INV-2026-1018"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "KR OTOMATIS LLG-867012 CLNT H",
+   "amount": 2414250,
+   "invoices": [
+    "INV-2026-1030"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "KR OTOMATIS LLG-293654 CLIENT R SBY",
+   "amount": 8075250,
+   "invoices": [
+    "INV-2026-1026"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0411/6099/FTSCY/WS72537 CLIENT C INV-2026-1031",
+   "amount": 5668000,
+   "invoices": [
+    "INV-2026-1031"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "KR OTOMATIS LLG-111706 CV CLIENT N",
+   "amount": 2802750,
+   "invoices": [
+    "INV-2026-1019"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "TRSF E-BANKING DB 0511/FTSCY/WS11871 SEWA KANTOR",
+   "amount": 9500000,
+   "invoices": [],
+   "rule": "Outgoing"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0611/1786/FTSCY/WS98294 CLIENT S INV-2026-1038",
+   "amount": 4905000,
+   "invoices": [
+    "INV-2026-1038"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0611/2612/FTSCY/WS95574 CLIENT S INV-2026-1015",
+   "amount": 2043750,
+   "invoices": [
+    "INV-2026-1015"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0611/7229/FTSCY/WS66565 CV CLIENT N INV-2026-1041",
+   "amount": 7548000,
+   "invoices": [
+    "INV-2026-1041"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 093 CLIENT Q pembayaran inv 1032",
+   "amount": 2553000,
+   "invoices": [
+    "INV-2026-1032"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 830 CLIENT E pembayaran inv 1027",
+   "amount": 1803750,
+   "invoices": [
+    "INV-2026-1027"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "KR OTOMATIS LLG-635073 CLIENT E",
+   "amount": 7659000,
+   "invoices": [
+    "INV-2026-1017"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0711/9048/FTSCY/WS13752 CV CLIENT N INV-2026-1041",
+   "amount": 7548000,
+   "invoices": [
+    "INV-2026-1041"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0811/4790/FTSCY/WS17801 CLIENT C INV-2026-1023",
+   "amount": 1853000,
+   "invoices": [
+    "INV-2026-1023"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0811/1641/FTSCY/WS14480 CLIENT G INV-2026-1025",
+   "amount": 3460750,
+   "invoices": [
+    "INV-2026-1025"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 0811/1244/FTSCY/WS51598 CLIENT J",
+   "amount": 14333500,
+   "invoices": [
+    "INV-2026-1039"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 421 CLIENT L pembayaran inv 1034",
+   "amount": 9573750,
+   "invoices": [
+    "INV-2026-1034"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 1011/1333/FTSCY/WS26910 CLIENT B INV-2026-1071 CICILAN 1",
+   "amount": 10406000.0,
+   "invoices": [
+    "INV-2026-1071"
+   ],
+   "rule": "Instalment"
+  },
+  {
+   "desc": "TRSF E-BANKING DB 1211/FTSCY/WS30014 SUKU CADANG",
+   "amount": 14250000,
+   "invoices": [],
+   "rule": "Outgoing"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 1311/2607/FTSCY/WS18135 CLIENT O INV 1037",
+   "amount": 21506250,
+   "invoices": [
+    "INV-2026-1037"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "SETORAN TUNAI",
+   "amount": 3750000,
+   "invoices": [],
+   "rule": "Unidentified"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 1711/5381/FTSCY/WS80694 CLIENT P",
+   "amount": 20791750,
+   "invoices": [
+    "INV-2026-1045"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 1911/4518/FTSCY/WS73517 CLIENT G INV-2026-1048",
+   "amount": 14578750,
+   "invoices": [
+    "INV-2026-1048"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "KR OTOMATIS LLG-475431 CLIENT T",
+   "amount": 2247750,
+   "invoices": [
+    "INV-2026-1046"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2011/1043/FTSCY/WS94331 CLIENT A PEMBAYARAN 3 TAGIHAN",
+   "amount": 32781750,
+   "invoices": [
+    "INV-2026-1035",
+    "INV-2026-1040",
+    "INV-2026-1057"
+   ],
+   "rule": "Several invoices"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2011/7665/FTSCY/WS92802 CLIENT B PEMBAYARAN 2 TAGIHAN",
+   "amount": 15900750,
+   "invoices": [
+    "INV-2026-1043",
+    "INV-2026-1047"
+   ],
+   "rule": "Several invoices"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2011/2852/FTSCY/WS97430 CLIENT I INV 1049",
+   "amount": 9351750,
+   "invoices": [
+    "INV-2026-1049"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2211/4035/FTSCY/WS35943 CLIENT J INV-2026-1051",
+   "amount": 3215500,
+   "invoices": [
+    "INV-2026-1051"
+   ],
+   "rule": "PPh 23"
+  },
+  {
+   "desc": "TRSF E-BANKING DB 2511/FTSCY/WS52190 GAJI NOVEMBER",
+   "amount": 48600000,
+   "invoices": [],
+   "rule": "Outgoing"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 401 CV CLIENT N pembayaran inv 1053",
+   "amount": 9324000,
+   "invoices": [
+    "INV-2026-1053"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2611/6348/FTSCY/WS89017 CLIENT Q INV 1059",
+   "amount": 7631250,
+   "invoices": [
+    "INV-2026-1059"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 185 CLIENT I pembayaran inv 1058",
+   "amount": 14097000,
+   "invoices": [
+    "INV-2026-1058"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2611/8772/FTSCY/WS81241 CLIENT Q INV-2026-1061",
+   "amount": 5244750,
+   "invoices": [
+    "INV-2026-1054"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2611/FTSCY/WS40213 ANDI WIJAYA",
+   "amount": 1450000,
+   "invoices": [],
+   "rule": "Unidentified"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 2711/4622/FTSCY/WS43992 CLIENT Q INV 1055",
+   "amount": 3274500,
+   "invoices": [
+    "INV-2026-1055"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "BI-FAST CR TRANSFER DR 451 CLIENT I INV-2026-1052",
+   "amount": 10011250,
+   "invoices": [
+    "INV-2026-1052"
+   ],
+   "rule": "Transfer fee"
+  },
+  {
+   "desc": "PAJAK BUNGA",
+   "amount": 3668,
+   "invoices": [],
+   "rule": "Outgoing"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 3011/5959/FTSCY/WS44334 CLIENT R SBY INV-2026-1060",
+   "amount": 1803750,
+   "invoices": [
+    "INV-2026-1060"
+   ],
+   "rule": "Invoice number"
+  },
+  {
+   "desc": "TRSF E-BANKING CR 3011/7771/FTSCY/WS16610 CLIENT G",
+   "amount": 13788500,
+   "invoices": [
+    "INV-2026-1061"
+   ],
+   "rule": "Client and amount"
+  },
+  {
+   "desc": "BUNGA",
+   "amount": 18342,
+   "invoices": [],
+   "rule": "Bank interest"
+  },
+  {
+   "desc": "BIAYA ADM",
+   "amount": 15000,
+   "invoices": [],
+   "rule": "Outgoing"
+  }
+ ],
+ "invoices": {
+  "INV-2026-1035": "Paid, PPh 23 cut",
+  "INV-2026-1040": "Paid, PPh 23 cut",
+  "INV-2026-1057": "Paid, PPh 23 cut",
+  "INV-2026-1043": "Paid",
+  "INV-2026-1047": "Paid",
+  "INV-2026-1024": "Paid",
+  "INV-2026-1016": "Paid",
+  "INV-2026-1053": "Paid",
+  "INV-2026-1059": "Paid",
+  "INV-2026-1022": "Paid",
+  "INV-2026-1049": "Paid",
+  "INV-2026-1060": "Paid",
+  "INV-2026-1037": "Paid",
+  "INV-2026-1034": "Paid",
+  "INV-2026-1032": "Paid",
+  "INV-2026-1020": "Paid",
+  "INV-2026-1027": "Paid",
+  "INV-2026-1055": "Paid",
+  "INV-2026-1058": "Paid",
+  "INV-2026-1048": "Paid, PPh 23 cut",
+  "INV-2026-1031": "Paid, PPh 23 cut",
+  "INV-2026-1038": "Paid, PPh 23 cut",
+  "INV-2026-1051": "Paid, PPh 23 cut",
+  "INV-2026-1018": "Paid, PPh 23 cut",
+  "INV-2026-1023": "Paid, PPh 23 cut",
+  "INV-2026-1015": "Paid, PPh 23 cut",
+  "INV-2026-1025": "Paid, PPh 23 cut",
+  "INV-2026-1028": "Paid, PPh 23 cut",
+  "INV-2026-1030": "Paid",
+  "INV-2026-1021": "Paid",
+  "INV-2026-1019": "Paid",
+  "INV-2026-1017": "Paid",
+  "INV-2026-1026": "Paid",
+  "INV-2026-1046": "Paid",
+  "INV-2026-1061": "Paid, PPh 23 cut",
+  "INV-2026-1045": "Paid, PPh 23 cut",
+  "INV-2026-1039": "Paid, PPh 23 cut",
+  "INV-2026-1071": "Partly paid",
+  "INV-2026-1029": "Paid",
+  "INV-2026-1052": "Paid",
+  "INV-2026-1054": "Paid",
+  "INV-2026-1041": "Paid twice?",
+  "INV-2026-1001": "Overdue",
+  "INV-2026-1002": "Overdue",
+  "INV-2026-1003": "Overdue",
+  "INV-2026-1004": "Overdue",
+  "INV-2026-1005": "Overdue",
+  "INV-2026-1006": "Overdue",
+  "INV-2026-1007": "Overdue",
+  "INV-2026-1008": "Overdue",
+  "INV-2026-1009": "Overdue",
+  "INV-2026-1010": "Overdue",
+  "INV-2026-1011": "Overdue",
+  "INV-2026-1012": "Overdue",
+  "INV-2026-1013": "Overdue",
+  "INV-2026-1014": "Overdue",
+  "INV-2026-1033": "Overdue",
+  "INV-2026-1036": "Overdue",
+  "INV-2026-1042": "Overdue",
+  "INV-2026-1044": "Overdue",
+  "INV-2026-1050": "Overdue",
+  "INV-2026-1056": "Open",
+  "INV-2026-1062": "Open",
+  "INV-2026-1063": "Open",
+  "INV-2026-1064": "Open",
+  "INV-2026-1065": "Open",
+  "INV-2026-1066": "Open",
+  "INV-2026-1067": "Open",
+  "INV-2026-1068": "Open",
+  "INV-2026-1069": "Open",
+  "INV-2026-1070": "Open",
+  "INV-2026-1072": "Open",
+  "INV-2026-1073": "Open",
+  "INV-2026-1074": "Open",
+  "INV-2026-1075": "Open",
+  "INV-2026-1076": "Open",
+  "INV-2026-1077": "Open",
+  "INV-2026-1078": "Open",
+  "INV-2026-1079": "Open"
+ },
+ "opening": 214385220,
+ "closing": 480390144.0
+}

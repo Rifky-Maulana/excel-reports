@@ -21,6 +21,7 @@ PROJECTS = {  # folder -> sample file patterns, name of the finished sample work
     "stock-reorder": (["*.xlsx"], "stock-reorder-report-sample.xlsx"),
     "supplier-quotes": (["*.xlsx", "*.csv"], "supplier-comparison-sample.xlsx"),
     "product-costing": (["*.xlsx"], "product-costing-sample.xlsx"),
+    "bank-reconciliation": (["*.xlsx", "*.csv"], "bank-reconciliation-sample.xlsx"),
 }
 
 

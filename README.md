@@ -8,6 +8,7 @@ Every workbook follows the same design rules: see [DESIGN.md](DESIGN.md).
 | [stock-reorder](stock-reorder/) | Combines each warehouse's monthly stock file into one report and flags what to reorder, how much, and what another warehouse can spare. |
 | [supplier-quotes](supplier-quotes/) | Puts every supplier's quote on the same basis and builds the buying plan: who to buy each item from, and what the order costs. |
 | [product-costing](product-costing/) | Builds an Excel costing system that keeps itself up to date: HPP per product, margin against the target, and the price needed to get back on it. |
+| [bank-reconciliation](bank-reconciliation/) | Matches a month of bank transfers to the open invoices, including PPh 23 cuts, transfer fees and one transfer for several invoices, and lists what is still to collect. |
 
 All names and numbers in the sample files are made up.
 
@@ -19,6 +20,7 @@ python -m venv .venv
 .venv/Scripts/python stock-reorder/build.py stock-reorder/sample/input -o "Stock reorder report.xlsx"
 .venv/Scripts/python supplier-quotes/build.py supplier-quotes/sample/input -o "Supplier comparison.xlsx"
 .venv/Scripts/python product-costing/build.py product-costing/sample/input -o "Product costing.xlsx"
+.venv/Scripts/python bank-reconciliation/build.py bank-reconciliation/sample/input -o "Bank reconciliation.xlsx"
 ```
 
 Add `--sample` to label the workbook as made from the sample files.
@@ -137,6 +139,42 @@ margin, compare date). Column names may be in Indonesian; numbers like `Rp 1.234
 
 **Limits:** one overhead rate per labour hour for the whole workshop; HPP uses the latest purchase price (for
 pricing), not the average or FIFO cost used in the books; recipes have one level.
+
+## Bank reconciliation
+
+**Input:** one folder with the bank statement and the invoice list.
+
+- *Bank statement:* CSV or Excel as the bank exports it. The table is found under any header lines; columns may be
+  one amount with `CR`/`DB` (`3.690.750,00 CR`), or separate debit and credit columns; dates without a year
+  (`'01/11`) take the year from the period line. Totals printed under the table are checked.
+- *Invoice list:* a workbook with invoice number, date, client, DPP, PPN, total and due date (Indonesian or
+  English headers), and optionally a *Clients* sheet with the names a client uses at the bank (`Nama di bank`).
+
+**Output:** one workbook.
+
+| Sheet | Content |
+|---|---|
+| Summary | Share of money in matched, invoices paid, still to collect, lines that need a decision; how each line was matched; still to collect by age, with a chart |
+| Review | Lines that need a decision (not matched, paid twice), lines worth a look, and the clients to ask for a PPh 23 slip |
+| Invoices | Every invoice with cash received, PPh 23, difference, still owed, status and days late (formulas) |
+| Bank | Every statement line with its category, the invoices it paid and the rule used |
+| Matches | Which line paid which invoice. Add a row to match one by hand; every sheet updates |
+| Settings | Status date, small difference allowed, PPh 23 rate, files read, statement check |
+| Tutorial | How to use the file |
+
+**Method:** money in is matched in date order, in this order of rules:
+
+1. An invoice number in the description (`INV-2026-1043`, `INV 1043`, `inv 1043`).
+2. The client's name (or a bank name from the Clients sheet) and an amount that fits one open invoice.
+3. One transfer for up to four open invoices of the same client.
+4. A smaller amount from a known client: part payment on the oldest open invoice.
+5. No name or number: an amount that fits exactly one open invoice, flagged.
+
+An amount fits when it is what is owed, or that minus PPh 23 (2% of DPP), or is short by no more than the
+small difference (Rp 10,000 by default, a transfer fee). Bank interest and money out are put in categories by keyword.
+
+**Limits:** only money in is matched to invoices; a client whose bank name differs from the invoice name needs a
+line in the Clients sheet; PPh 23 at one rate; PDF statements are not read.
 
 ## Licence
 
