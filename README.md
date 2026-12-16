@@ -7,6 +7,7 @@ Every workbook follows the same design rules: see [DESIGN.md](DESIGN.md).
 |---|---|
 | [stock-reorder](stock-reorder/) | Combines each warehouse's monthly stock file into one report and flags what to reorder, how much, and what another warehouse can spare. |
 | [supplier-quotes](supplier-quotes/) | Puts every supplier's quote on the same basis and builds the buying plan: who to buy each item from, and what the order costs. |
+| [product-costing](product-costing/) | Builds an Excel costing system that keeps itself up to date: HPP per product, margin against the target, and the price needed to get back on it. |
 
 All names and numbers in the sample files are made up.
 
@@ -17,6 +18,7 @@ python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt      # macOS/Linux: .venv/bin/pip
 .venv/Scripts/python stock-reorder/build.py stock-reorder/sample/input -o "Stock reorder report.xlsx"
 .venv/Scripts/python supplier-quotes/build.py supplier-quotes/sample/input -o "Supplier comparison.xlsx"
+.venv/Scripts/python product-costing/build.py product-costing/sample/input -o "Product costing.xlsx"
 ```
 
 Add `--sample` to label the workbook as made from the sample files.
@@ -102,6 +104,39 @@ quality is not judged. With free-delivery amounts, a slightly cheaper split can 
 
 `make_sample.py` rebuilds the fictional sample input and `sample/truth.json`, the true price per unit of every
 line, used to test the levelling.
+
+## Product costing
+
+Unlike the other two, the result is not a one-off report but a workbook that keeps calculating by itself:
+every number is an Excel formula (Excel 2016 or newer, no macros), so a new price, product or cost is one new row.
+
+**Input:** one workbook with sheets *Products* (code, product, selling price, labour hours), *Recipes* (product,
+material, qty per unit, waste), *Materials* (code, material, group, unit), *Prices* (date, material, price, note),
+*Costs* (cost, type Labour or Overhead, per month) and optionally *Settings* (productive hours per month, target
+margin, compare date). Column names may be in Indonesian; numbers like `Rp 1.234.567` and waste as `30%` are read.
+
+**Output:** one workbook.
+
+| Sheet | Content |
+|---|---|
+| Summary | Products under the target margin, average margin, material cost change, the five biggest price rises, chart of margin against the target |
+| Cost card | Pick a product: every material, labour, overhead, HPP, margin and the price for target. Prints on one page |
+| Products | Selling price, labour hours and target per product; HPP, margin, status and HPP change are formulas |
+| Recipes | Materials per product, with waste |
+| Materials | Price now (latest in Prices), price on the compare date, change |
+| Prices | Every purchase price with its date. New prices go at the bottom |
+| Costs | Monthly wages and overhead, productive hours, target margin, compare date |
+| Tutorial | How to use the file |
+
+**Method:**
+
+- Material cost = qty per unit × (1 + waste) × latest price
+- Labour = labour hours × labour costs per month ÷ productive hours per month; overhead the same way
+- HPP = materials + labour + overhead; margin % = (selling price − HPP) ÷ selling price
+- Price for target = HPP ÷ (1 − target margin), rounded up to Rp 1,000
+
+**Limits:** one overhead rate per labour hour for the whole workshop; HPP uses the latest purchase price (for
+pricing), not the average or FIFO cost used in the books; recipes have one level.
 
 ## Licence
 

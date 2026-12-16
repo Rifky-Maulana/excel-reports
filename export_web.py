@@ -20,6 +20,7 @@ WHEELS = ["openpyxl==3.1.5", "et_xmlfile==2.0.0", "xlsxwriter==3.3.6"]
 PROJECTS = {  # folder -> sample file patterns, name of the finished sample workbook
     "stock-reorder": (["*.xlsx"], "stock-reorder-report-sample.xlsx"),
     "supplier-quotes": (["*.xlsx", "*.csv"], "supplier-comparison-sample.xlsx"),
+    "product-costing": (["*.xlsx"], "product-costing-sample.xlsx"),
 }
 
 
@@ -61,7 +62,7 @@ def main():
                 z.write(f, f"{project}-sample/{f.name}")
         # the finished sample workbook and its summary, so the page can quote real numbers
         summary = load_build(project).run(ROOT / project / "sample" / "input", out / project / report, sample=True)
-        summary["fix_kinds"] = len(summary["fixes"])
+        summary["fix_kinds"] = len(summary.get("fixes", []))
         (out / project / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
         samples[project] = [f.name for f in files]
 
