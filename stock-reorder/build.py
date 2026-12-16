@@ -265,7 +265,7 @@ def levels(it, cycle):
 
 # ---------- writing ----------
 
-def write_report(out, items, moves, files, issues, counts, products, branches, report_date):
+def write_report(out, items, moves, files, issues, counts, products, branches, report_date, sample=False):
     wb = xlsxwriter.Workbook(out)
     st = X.Styles(wb)
     nb = len(branches)
@@ -390,7 +390,8 @@ def write_report(out, items, moves, files, issues, counts, products, branches, r
     ws.set_column("B:B", 14)
     ws.set_column("C:I", 18)
     ws.write("B2", "Stock and reorder report", st.get("title"))
-    ws.write("B3", f"{nb} warehouses · stock on {report_date:%d %b %Y} · sample data", st.get("subtitle"))
+    ws.write("B3", f"{nb} warehouses · stock on {report_date:%d %b %Y}" + (" · sample data" if sample else ""),
+             st.get("subtitle"))
     t0 = 10
     tl = t0 + nb
     heads = ["Warehouse", "Items", "Out of stock", "Order now", "OK", "Overstock", "Order value", "Stock value"]
@@ -586,7 +587,8 @@ def write_report(out, items, moves, files, issues, counts, products, branches, r
             ws.write(r, 1, k, st.get("step_no"))
             ws.write(r, 2, line)
         r += 1
-    ws.write(r + 1, 1, "All names and numbers in this file are made up.", st.get("muted"))
+    if sample:
+        ws.write(r + 1, 1, "All names and numbers in this file are made up.", st.get("muted"))
     ws.set_landscape()
 
     wb.close()
@@ -596,9 +598,10 @@ class InputError(Exception):
     """A problem with the input folder, worded for the person who made it."""
 
 
-def run(folder, out, progress=None):
+def run(folder, out, progress=None, sample=False):
     """Read every file in `folder`, write the report to `out` and return a short summary.
-    `progress(done, total, name)` is called after each file (used by the web version)."""
+    `progress(done, total, name)` is called after each file (used by the web version).
+    `sample` marks the workbook as made from the made-up sample files."""
     folder, out = Path(folder), Path(out)
     paths = sorted(p for p in folder.iterdir() if p.suffix.lower() in (".xlsx", ".xlsm") and not p.name.startswith("~$"))
     masters = [p for p in paths if is_master(p)]
@@ -627,7 +630,7 @@ def run(folder, out, progress=None):
     report_date = max(m["date"] for m in moves)
     items = compute(moves, products, branches, opening, report_date, DEFAULT_CYCLE)
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_report(out, items, moves, files, issues, counts, products, branches, report_date)
+    write_report(out, items, moves, files, issues, counts, products, branches, report_date, sample)
     return summarise(items, moves, files, issues, counts, branches, report_date)
 
 
@@ -662,9 +665,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("folder", type=Path)
     ap.add_argument("-o", "--out", type=Path, default=Path("Stock reorder report.xlsx"))
+    ap.add_argument("--sample", action="store_true", help="label the workbook as made from sample files")
     a = ap.parse_args()
     try:
-        s = run(a.folder, a.out)
+        s = run(a.folder, a.out, sample=a.sample)
     except InputError as e:
         sys.exit(str(e))
     print(f"{s['rows']:,} rows from {s['files']} files -> {a.out}")

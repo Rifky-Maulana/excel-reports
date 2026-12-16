@@ -6,6 +6,7 @@ Every workbook follows the same design rules: see [DESIGN.md](DESIGN.md).
 | Project | What it does |
 |---|---|
 | [stock-reorder](stock-reorder/) | Combines each warehouse's monthly stock file into one report and flags what to reorder, how much, and what another warehouse can spare. |
+| [supplier-quotes](supplier-quotes/) | Puts every supplier's quote on the same basis and builds the buying plan: who to buy each item from, and what the order costs. |
 
 All names and numbers in the sample files are made up.
 
@@ -15,7 +16,10 @@ All names and numbers in the sample files are made up.
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt      # macOS/Linux: .venv/bin/pip
 .venv/Scripts/python stock-reorder/build.py stock-reorder/sample/input -o "Stock reorder report.xlsx"
+.venv/Scripts/python supplier-quotes/build.py supplier-quotes/sample/input -o "Supplier comparison.xlsx"
 ```
+
+Add `--sample` to label the workbook as made from the sample files.
 
 ## Stock reorder
 
@@ -53,6 +57,51 @@ the file's month (left out). Every change is listed in the *Checks* sheet.
 for items that ran out often. Identical rows in one file are treated as copy-paste duplicates.
 
 `make_sample.py` rebuilds the fictional sample input.
+
+## Supplier quotes
+
+**Input:** one folder with
+- `request.xlsx`: sheets *Request* (code, item, unit, qty, last price), *Settings* (comparison date, needed within
+  days, PPN rate), *Suppliers* (supplier, text its file names contain) and *Aliases* (other names suppliers use for
+  an item, and its code);
+- each supplier's quote, `.xlsx` (any sheet, any layout) or `.csv` (`;` or `,`). The table is found on its own and
+  column names are matched in Indonesian or English (Kode/Code, Nama/Description, Satuan/UOM, Isi, Harga/Price,
+  Disc, PPN, Lead time, MOQ). Terms written around the table are read too: PPN included or not, delivery fee and
+  free-delivery amount, payment, lead time, valid until.
+
+**What it levels:** prices with PPN (taken out), per pack or carton (`pack of 50`, `20 x 50 pcs`, `carton 12 x 1 L`),
+sizes in grams or ml (to kg or L), discounts, numbers typed as text (`1.250,00`), item names instead of codes
+(matched by name, or through *Aliases*), whole packs and minimum orders, and a delivery fee written as a quote line.
+Lines it cannot trust are set aside and listed: a price far from the other suppliers' (e.g. a price per piece next
+to a pack unit), a lead time longer than needed, a unit it cannot read, an item not on the request.
+
+**Output:** one workbook.
+
+| Sheet | Content |
+|---|---|
+| Summary | The buying plan's total against everything from one supplier and against the last prices paid; per supplier; chart |
+| Award | Who to buy each item from. The supplier is a dropdown: change it and every total updates |
+| Compare | Every supplier's price per unit side by side, lowest marked ✓, the reason when a price is not used |
+| Suppliers | Each supplier's terms. Needed within, PPN rate, delivery fees and free-delivery amounts are blue cells |
+| Checks | Files read, what was changed, quote lines to look at |
+| Prices | Every quote line, as quoted and per unit, with file and row |
+| Tutorial | How to use the file |
+
+**Method:**
+
+- Price per unit = quoted price × (1 − discount) ÷ (1 + PPN, when included) ÷ units per pack
+- Buy qty = qty needed rounded up to whole packs, and at least the minimum order; cost = buy qty × price per unit
+- Delivery fee counted once per supplier used, unless the order reaches its free-delivery amount
+- Price check: below 60% or above 180% of the middle price for the item (or of the last price with fewer than 3 quotes)
+- Buying plan: the lowest total of goods and delivery that covers every item with a usable quote. Every set of
+  suppliers is tried, then single items are moved while the total drops.
+- PPN default 11%: 12% on a tax base of 11/12 of the price (PMK 131/2024, non-luxury goods)
+
+**Limits:** name matching can miss; unsure matches are listed. Payment terms and validity are shown, not scored;
+quality is not judged. With free-delivery amounts, a slightly cheaper split can exist in rare cases.
+
+`make_sample.py` rebuilds the fictional sample input and `sample/truth.json`, the true price per unit of every
+line, used to test the levelling.
 
 ## Licence
 

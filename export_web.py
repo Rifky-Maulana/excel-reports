@@ -2,9 +2,11 @@
 
     python export_web.py <portfolio>/public/excel
 
-Writes the Python files, the pure-Python wheels they import, the sample input and a manifest.
-The website loads these as they are; never edit the copies by hand.
+Writes the Python files, the pure-Python wheels they import, each project's sample input (files and a zip),
+the finished sample workbook with its summary, and a manifest. The website loads these as they are; never
+edit the copies by hand.
 """
+import importlib.util
 import json
 import shutil
 import subprocess
@@ -13,8 +15,20 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PY = ["common/__init__.py", "common/xlstyle.py", "stock-reorder/build.py"]
+COMMON = ["common/__init__.py", "common/xlstyle.py"]
 WHEELS = ["openpyxl==3.1.5", "et_xmlfile==2.0.0", "xlsxwriter==3.3.6"]
+PROJECTS = {  # folder -> sample file patterns, name of the finished sample workbook
+    "stock-reorder": (["*.xlsx"], "stock-reorder-report-sample.xlsx"),
+    "supplier-quotes": (["*.xlsx", "*.csv"], "supplier-comparison-sample.xlsx"),
+}
+
+
+def load_build(project):
+    """Each project has its own build.py: load it under its own module name."""
+    spec = importlib.util.spec_from_file_location(f"build_{project.replace('-', '_')}", ROOT / project / "build.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def main():
@@ -22,8 +36,10 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     (out / "py").mkdir(parents=True)
+    sys.path.insert(0, str(ROOT))
 
-    for f in PY:
+    py = COMMON + [f"{p}/build.py" for p in PROJECTS]
+    for f in py:
         dst = out / "py" / f
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / f, dst)
@@ -33,29 +49,26 @@ def main():
                     "--only-binary=:all:", "--python-version", "3.14", "--platform", "any", "-d", str(wheels), *WHEELS],
                    check=True)
 
-    samples = sorted((ROOT / "stock-reorder" / "sample" / "input").glob("*.xlsx"))
-    sdir = out / "stock-reorder" / "sample"
-    sdir.mkdir(parents=True)
-    for f in samples:
-        shutil.copyfile(f, sdir / f.name)
-    with zipfile.ZipFile(out / "stock-reorder" / "stock-reorder-sample.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in samples:
-            z.write(f, f"stock-reorder-sample/{f.name}")
+    samples = {}
+    for project, (patterns, report) in PROJECTS.items():
+        files = sorted(f for pat in patterns for f in (ROOT / project / "sample" / "input").glob(pat))
+        sdir = out / project / "sample"
+        sdir.mkdir(parents=True)
+        for f in files:
+            shutil.copyfile(f, sdir / f.name)
+        with zipfile.ZipFile(out / project / f"{project}-sample.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for f in files:
+                z.write(f, f"{project}-sample/{f.name}")
+        # the finished sample workbook and its summary, so the page can quote real numbers
+        summary = load_build(project).run(ROOT / project / "sample" / "input", out / project / report, sample=True)
+        summary["fix_kinds"] = len(summary["fixes"])
+        (out / project / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+        samples[project] = [f.name for f in files]
 
-    # The finished sample report and its summary, so the page can quote real numbers
-    sys.path.insert(0, str(ROOT / "stock-reorder"))
-    import build
-    summary = build.run(ROOT / "stock-reorder" / "sample" / "input", out / "stock-reorder" / "stock-reorder-report-sample.xlsx")
-    summary["fix_kinds"] = len(summary["fixes"])
-    (out / "stock-reorder" / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-
-    manifest = {
-        "py": PY,
-        "wheels": sorted(w.name for w in wheels.glob("*.whl")),
-        "samples": {"stock-reorder": [f.name for f in samples]},
-    }
+    manifest = {"py": py, "wheels": sorted(w.name for w in wheels.glob("*.whl")), "samples": samples}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
-    print(f"Wrote {out}: {len(PY)} Python files, {len(manifest['wheels'])} wheels, {len(samples)} sample files")
+    print(f"Wrote {out}: {len(py)} Python files, {len(manifest['wheels'])} wheels, "
+          + ", ".join(f"{p} {len(s)} sample files" for p, s in samples.items()))
 
 
 if __name__ == "__main__":
