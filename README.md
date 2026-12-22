@@ -9,6 +9,7 @@ Every workbook follows the same design rules: see [DESIGN.md](DESIGN.md).
 | [supplier-quotes](supplier-quotes/) | Puts every supplier's quote on the same basis and builds the buying plan: who to buy each item from, and what the order costs. |
 | [product-costing](product-costing/) | Builds an Excel costing system that keeps itself up to date: HPP per product, margin against the target, and the price needed to get back on it. |
 | [bank-reconciliation](bank-reconciliation/) | Matches a month of bank transfers to the open invoices, including PPh 23 cuts, transfer fees and one transfer for several invoices, and lists what is still to collect. |
+| [production-log](production-log/) | Two Excel VBA files on one shared data file: operators send their counts from a form, PPIC sees them on a dashboard within 10 seconds and can search, issue work orders (SPK) and make the monthly recap. |
 
 All names and numbers in the sample files are made up.
 
@@ -24,6 +25,16 @@ python -m venv .venv
 ```
 
 Add `--sample` to label the workbook as made from the sample files.
+
+The production log is VBA, not Python. It is built by Excel itself (Windows, Excel 2016 or newer, with
+*Trust access to the VBA project object model* switched on under Trust Center > Macro Settings):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File production-log/build.ps1
+```
+
+This writes `Operator.xlsm`, `PPIC.xlsm` and `Production data.accdb` (45 days of made-up production) to
+`production-log/dist`.
 
 ## Stock reorder
 
@@ -175,6 +186,39 @@ small difference (Rp 10,000 by default, a transfer fee). Bank interest and money
 
 **Limits:** only money in is matched to invoices; a client whose bank name differs from the invoice name needs a
 line in the Clients sheet; PPh 23 at one rate; PDF statements are not read.
+
+## Production log
+
+Two macro workbooks and one Access data file in the same shared folder. Excel only reads and writes the data file
+through ADO (the Access engine ships with Office, Access itself is not needed), so several operators can send at the
+same time and nobody opens a shared workbook.
+
+**Operator.xlsm**, one per line PC:
+
+| Sheet | Content |
+|---|---|
+| Entry | *New entry* opens the form: line, name, shift (from the clock), SPK with how much is left, good, reject and reason, downtime and reason, note. The last 12 entries sent from this PC, and *Undo last* (within 5 minutes) |
+| Tutorial | How to use the file |
+
+**PPIC.xlsm**:
+
+| Sheet | Content |
+|---|---|
+| Dashboard | Today per line: SPK, good, reject %, downtime, SPK progress, last entry and a status (▲ High reject above 3%, ▲ SPK late, ▼ No entry 2 h+). The latest 15 entries, new ones marked. Checks the data file every 10 seconds and only redraws when something changed; *Pause* and *Refresh* |
+| SPK | Work orders with target, done, left, progress and due date. *New SPK* (numbered SPK-yymm-nnn), *Print SPK* (a one-page PDF to hand to the line), *Close SPK*. An SPK turns Done by itself at its target |
+| Search | Filter by date, shift, line, operator, SPK, product and reason; totals line; export to PDF or a new workbook |
+| Monthly | Pick a month: totals, per line, per product, top reject and downtime reasons, a daily chart. PDF, and an Outlook draft with the PDF attached (never sent automatically) |
+| Tutorial | How to use the file |
+
+**Data file:** tables Lines, Products, Operators, Reasons, WorkOrders and Entries. Every query uses parameters.
+The night shift (23:00 to 07:00) counts for the day it started.
+
+**Source:** `src/` holds the VBA modules and form code as text, `build/` the modules that lay out the sheets and
+forms and make the sample data; `build.ps1` puts them together.
+
+**Limits:** for a shared folder on a local network, not OneDrive or SharePoint sync (the Access engine needs a
+normal file share); "near-real-time" means within 10 seconds; corrections older than 5 minutes are made in the
+data file by whoever looks after it; one Access file holds up to 2 GB, many years of entries at this rate.
 
 ## Licence
 
