@@ -2,7 +2,18 @@ Attribute VB_Name = "modBuildCommon"
 ' Build step only (not shipped): sheet styling, buttons and UserForms, following DESIGN.md.
 Option Explicit
 
-Public Function PrepSheet(ByVal ws As Worksheet, ByVal nm As String, ByVal widths As Variant) As Worksheet
+' Extra colours of the polished look (RGB as Excel stores it, BGR).
+Public Const C_NAVY As Long = 6240798         ' #1E3A5F top band, titles, section text, line under headers
+Public Const C_TEAL As Long = 7239183         ' #0F766E tab colour of the list sheets
+Public Const C_INPUT_LINE As Long = 16631187  ' #93C5FD border of input cells
+Public Const C_CARD_LINE As Long = 14800331   ' #CBD5E1 outline of the KPI cards
+Public Const K_GREEN As Long = 4891414        ' #16A34A
+Public Const K_RED As Long = 2500316          ' #DC2626
+Public Const K_AMBER As Long = 761589         ' #F59E0B
+Public Const K_PURPLE As Long = 15547004      ' #7C3AED
+
+Public Function PrepSheet(ByVal ws As Worksheet, ByVal nm As String, ByVal widths As Variant, _
+                          Optional ByVal tabColor As Long = -1, Optional ByVal band As Boolean = True) As Worksheet
     Dim i As Long
     ws.Name = nm
     ws.Cells.Font.Name = "Calibri"
@@ -16,6 +27,9 @@ Public Function PrepSheet(ByVal ws As Worksheet, ByVal nm As String, ByVal width
     ws.Activate
     ActiveWindow.DisplayGridlines = False
     ActiveWindow.Zoom = 100
+    If tabColor >= 0 Then ws.Tab.Color = tabColor
+    ' A navy band across the top, one column wider than the content.
+    If band Then ws.Range(ws.Cells(1, 1), ws.Cells(1, UBound(widths) + 3)).Interior.Color = C_NAVY
     Set PrepSheet = ws
 End Function
 
@@ -23,13 +37,21 @@ Public Sub Title(ByVal cell As Range, ByVal text As String)
     cell.Value = text
     cell.Font.Size = 16
     cell.Font.Bold = True
+    cell.Font.Color = C_NAVY
     cell.RowHeight = 26
 End Sub
 
-Public Sub Section(ByVal cell As Range, ByVal text As String)
+' Section title in navy, underlined in blue across the width of its table (span columns).
+Public Sub Section(ByVal cell As Range, ByVal text As String, Optional ByVal span As Long = 0)
     cell.Value = text
     cell.Font.Size = 12
     cell.Font.Bold = True
+    cell.Font.Color = C_NAVY
+    If span > 0 Then
+        With cell.Resize(1, span).Borders(xlEdgeBottom)
+            .LineStyle = xlContinuous: .Color = C_ACCENT: .Weight = xlMedium
+        End With
+    End If
 End Sub
 
 Public Sub Muted(ByVal cell As Range, ByVal text As String)
@@ -48,6 +70,9 @@ Public Sub HeaderRow(ByVal first As Range, ByVal labels As Variant, Optional ByV
         .Font.Bold = True
         .RowHeight = 20
         .IndentLevel = 0
+        .Borders(xlEdgeBottom).LineStyle = xlContinuous
+        .Borders(xlEdgeBottom).Color = C_NAVY
+        .Borders(xlEdgeBottom).Weight = xlMedium
     End With
     If Not IsMissing(numeric) Then
         For i = 0 To UBound(numeric)
@@ -89,9 +114,14 @@ Public Sub InputCell(ByVal cell As Range)
     cell.Font.Bold = True
     cell.Locked = False
     cell.HorizontalAlignment = xlLeft
+    cell.Borders.LineStyle = xlContinuous
+    cell.Borders.Color = C_INPUT_LINE
+    cell.Borders.Weight = xlThin
 End Sub
 
-Public Sub Kpi(ByVal labelCell As Range, ByVal label As String, ByVal fmt As String)
+' KPI card two columns wide: label above, big number below, light fill, thin outline, a coloured stripe on the left.
+Public Sub Kpi(ByVal labelCell As Range, ByVal label As String, ByVal fmt As String, Optional ByVal stripe As Long = -1)
+    Dim card As Range
     labelCell.Value = label
     labelCell.Font.Color = C_MUTED
     With labelCell.Offset(1, 0)
@@ -101,6 +131,14 @@ Public Sub Kpi(ByVal labelCell As Range, ByVal label As String, ByVal fmt As Str
         .HorizontalAlignment = xlLeft
         .RowHeight = 32
     End With
+    If stripe < 0 Then Exit Sub
+    Set card = labelCell.Resize(2, 2)
+    card.Interior.Color = C_BAND
+    labelCell.Resize(2, 1).IndentLevel = 1
+    With card.Borders(xlEdgeTop): .LineStyle = xlContinuous: .Color = C_CARD_LINE: .Weight = xlThin: End With
+    With card.Borders(xlEdgeBottom): .LineStyle = xlContinuous: .Color = C_CARD_LINE: .Weight = xlThin: End With
+    With card.Borders(xlEdgeRight): .LineStyle = xlContinuous: .Color = C_CARD_LINE: .Weight = xlThin: End With
+    With card.Borders(xlEdgeLeft): .LineStyle = xlContinuous: .Color = stripe: .Weight = xlThick: End With
 End Sub
 
 Public Sub DataBar(ByVal rng As Range)
@@ -145,7 +183,7 @@ End Function
 
 Public Sub Tutorial(ByVal ws As Worksheet, ByVal lines As Variant)
     Dim i As Long, r As Long, t As String
-    PrepSheet ws, "Tutorial", Array(100)
+    PrepSheet ws, "Tutorial", Array(100), C_MUTED
     Title ws.Range("B2"), "How to use this file"
     r = 4
     For i = 0 To UBound(lines)
@@ -153,6 +191,8 @@ Public Sub Tutorial(ByVal ws As Worksheet, ByVal lines As Variant)
         If Left$(t, 2) = "# " Then
             r = r + 1
             Section ws.Cells(r, 2), Mid$(t, 3)
+            ws.Cells(r, 2).Interior.Color = C_INPUT
+            With ws.Cells(r, 2).Borders(xlEdgeLeft): .LineStyle = xlContinuous: .Color = C_ACCENT: .Weight = xlThick: End With
         Else
             ws.Cells(r, 2).Value = t
             ws.Cells(r, 2).WrapText = True

@@ -7,12 +7,12 @@ Public Sub BuildOperator(ByVal codeDir As String)
     Application.ScreenUpdating = False
     Do While ThisWorkbook.Worksheets.Count < 2: ThisWorkbook.Worksheets.Add After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count): Loop
 
-    Set ws = PrepSheet(ThisWorkbook.Worksheets(1), "Entry", Array(13, 9, 12, 14, 10, 9, 9, 11, 11))
+    Set ws = PrepSheet(ThisWorkbook.Worksheets(1), "Entry", Array(13, 9, 12, 14, 10, 9, 9, 11, 11), C_ACCENT)
     Title ws.Range("B2"), "Production entry"
     ws.Rows(4).RowHeight = 42
     AddButton ws, "btnNew", "New entry", ws.Range("B4").Left, ws.Range("B4").Top + 2, 160, 38, "NewEntry", True
     AddButton ws, "btnUndo", "Undo last", ws.Range("B4").Left + 172, ws.Range("B4").Top + 2, 110, 38, "UndoLast", False
-    Section ws.Range("B8"), "Sent from this PC"
+    Section ws.Range("B8"), "Sent from this PC", 9
     HeaderRow ws.Range("B9"), Array("Time", "Line", "Operator", "SPK", "Product", "Good", "Reject", "Downtime", "Status"), Array(6, 7, 8)
     DataRows ws.Range("B10:J21")
     ws.Range("B10:B21").NumberFormat = "d mmm hh:mm"

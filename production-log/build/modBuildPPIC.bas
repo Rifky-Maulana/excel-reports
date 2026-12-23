@@ -26,7 +26,8 @@ Public Sub BuildPPIC(ByVal codeDir As String)
 End Sub
 
 Private Sub BuildDashboard(ByVal ws As Worksheet)
-    PrepSheet ws, "Dashboard", Array(11, 14, 22, 11, 10, 11, 13, 12, 26, 7)
+    PrepSheet ws, "Dashboard", Array(11, 14, 22, 11, 10, 11, 13, 12, 26, 7), C_ACCENT
+    ActiveWindow.Zoom = 85
     Title ws.Range("B2"), "Production today"
     Muted ws.Range("B3"), "Date"
     InputCell ws.Range("C3")
@@ -34,12 +35,12 @@ Private Sub BuildDashboard(ByVal ws As Worksheet)
     ws.Range("C3").Value = Date
     AddButton ws, "btnPause", "Pause", ws.Range("I2").Left + 40, ws.Range("B2").Top + 2, 80, 26, "ToggleAuto", False
     AddButton ws, "btnRefresh", "Refresh", ws.Range("I2").Left + 128, ws.Range("B2").Top + 2, 80, 26, "RefreshNow", False
-    Kpi ws.Range("B5"), "Good", "#,##0"
-    Kpi ws.Range("D5"), "Reject", "0.0%"
-    Kpi ws.Range("F5"), "Downtime (min)", "#,##0"
-    Kpi ws.Range("H5"), "Entries", "#,##0"
-    Kpi ws.Range("J5"), "Open SPK", "#,##0"
-    Section ws.Range("B8"), "By line"
+    Kpi ws.Range("B5"), "Good", "#,##0", K_GREEN
+    Kpi ws.Range("D5"), "Reject", "0.0%", K_RED
+    Kpi ws.Range("F5"), "Downtime (min)", "#,##0", K_AMBER
+    Kpi ws.Range("H5"), "Entries", "#,##0", C_ACCENT
+    Kpi ws.Range("J5"), "Open SPK", "#,##0", K_PURPLE
+    Section ws.Range("B8"), "By line", 9
     HeaderRow ws.Range("B9"), Array("Line", "SPK", "Product", "Good", "Reject %", "Downtime", "SPK done", "Last entry", "Status"), Array(4, 5, 6, 7, 8)
     DataRows ws.Range("B10:J13")
     ws.Range("E10:E13,G10:G13").NumberFormat = "#,##0"
@@ -50,7 +51,7 @@ Private Sub BuildDashboard(ByVal ws As Worksheet)
     DataBar ws.Range("E10:E13")
     DataBar ws.Range("H10:H13")
     Indent ws.Range("J9:J13")
-    Section ws.Range("B16"), "Latest entries"
+    Section ws.Range("B16"), "Latest entries", 10
     HeaderRow ws.Range("B17"), Array("Time", "Line", "Product", "Good", "Reject", "Downtime", "SPK", "Operator", "Reason", ""), Array(4, 5, 6)
     DataRows ws.Range("B18:K32")
     ws.Range("B18").Select
@@ -70,7 +71,7 @@ Private Sub BuildDashboard(ByVal ws As Worksheet)
 End Sub
 
 Private Sub BuildSpk(ByVal ws As Worksheet)
-    PrepSheet ws, "SPK", Array(15, 13, 8, 22, 10, 10, 10, 11, 12, 9, 24)
+    PrepSheet ws, "SPK", Array(15, 13, 8, 22, 10, 10, 10, 11, 12, 9, 24), C_TEAL
     Title ws.Range("B2"), "Work orders (SPK)"
     Muted ws.Range("B3"), "Show"
     InputCell ws.Range("C3")
@@ -97,11 +98,13 @@ End Sub
 
 Private Sub BuildSearch(ByVal ws As Worksheet)
     Dim c As Variant
-    PrepSheet ws, "Search", Array(12, 11, 8, 9, 12, 14, 20, 10, 10, 15, 11, 17, 26)
+    PrepSheet ws, "Search", Array(12, 11, 8, 9, 12, 14, 20, 10, 10, 15, 11, 17, 26), C_TEAL
     Title ws.Range("B2"), "Search"
     For Each c In Array(Array("B", "From"), Array("C", "To"), Array("D", "Shift"), Array("E", "Line"), Array("F", "Operator"), _
                         Array("G", "SPK"), Array("H", "Product"), Array("K", "Reason"))
-        Muted ws.Range(c(0) & "4"), c(1)
+        ws.Range(c(0) & "4").Value = c(1)
+        ws.Range(c(0) & "4").Font.Bold = True
+        ws.Range(c(0) & "4").Font.Color = C_NAVY
         InputCell ws.Range(c(0) & "5")
         ws.Range(c(0) & "5").Value = "All"
     Next c
@@ -131,7 +134,7 @@ End Sub
 
 Private Sub BuildMonthlySheet(ByVal ws As Worksheet)
     Dim co As ChartObject, s As Series
-    PrepSheet ws, "Monthly", Array(22, 11, 11, 10, 14, 10, 10, 20, 10)
+    PrepSheet ws, "Monthly", Array(22, 11, 11, 10, 14, 10, 10, 20, 10), C_ACCENT
     Title ws.Range("B2"), "Monthly recap"
     Muted ws.Range("B3"), "Month"
     InputCell ws.Range("C3")
@@ -141,33 +144,33 @@ Private Sub BuildMonthlySheet(ByVal ws As Worksheet)
     AddButton ws, "btnBuild", "Build", ws.Range("E2").Left, ws.Range("B2").Top + 2, 90, 28, "BuildMonthly", True
     AddButton ws, "btnMonthPdf", "Export PDF", ws.Range("E2").Left + 100, ws.Range("B2").Top + 2, 100, 28, "ExportMonthlyPdf", False
     AddButton ws, "btnMail", "E-mail draft", ws.Range("E2").Left + 210, ws.Range("B2").Top + 2, 110, 28, "EmailMonthly", False
-    Kpi ws.Range("B5"), "Good", "#,##0"
-    Kpi ws.Range("D5"), "Reject", "0.0%"
-    Kpi ws.Range("F5"), "Downtime (h)", "#,##0.0"
-    Kpi ws.Range("H5"), "SPK done", "#,##0"
-    Kpi ws.Range("J5"), "Entries", "#,##0"
-    Section ws.Range("B8"), "By line"
+    Kpi ws.Range("B5"), "Good", "#,##0", K_GREEN
+    Kpi ws.Range("D5"), "Reject", "0.0%", K_RED
+    Kpi ws.Range("F5"), "Downtime (h)", "#,##0.0", K_AMBER
+    Kpi ws.Range("H5"), "SPK done", "#,##0", C_ACCENT
+    Kpi ws.Range("J5"), "Entries", "#,##0", K_PURPLE
+    Section ws.Range("B8"), "By line", 6
     HeaderRow ws.Range("B9"), Array("Line", "Good", "Reject", "Reject %", "Downtime (min)", "SPK done"), Array(2, 3, 4, 5, 6)
     DataRows ws.Range("B10:G13")
     ws.Range("C10:D13,F10:G13").NumberFormat = "#,##0"
     ws.Range("E10:E13").NumberFormat = "0.0%"
-    Section ws.Range("I8"), "Top reject reasons"
+    Section ws.Range("I8"), "Top reject reasons", 2
     HeaderRow ws.Range("I9"), Array("Reason", "Qty"), Array(2)
     DataRows ws.Range("I10:J14")
     ws.Range("J10:J14").NumberFormat = "#,##0"
-    Section ws.Range("B15"), "By product"
+    Section ws.Range("B15"), "By product", 3
     HeaderRow ws.Range("B16"), Array("Product", "Good", "Reject %"), Array(2, 3)
     DataRows ws.Range("B17:D22")
     ws.Range("C17:C22").NumberFormat = "#,##0"
     ws.Range("D17:D22").NumberFormat = "0.0%"
-    Section ws.Range("I15"), "Top downtime reasons"
+    Section ws.Range("I15"), "Top downtime reasons", 2
     HeaderRow ws.Range("I16"), Array("Reason", "Minutes"), Array(2)
     DataRows ws.Range("I17:J22")
     ws.Range("J17:J22").NumberFormat = "#,##0"
 
     ' Daily chart, fed from the hidden columns M:N.
     ws.Columns("M:N").Hidden = True
-    Section ws.Range("B24"), "Good output per day"
+    Section ws.Range("B24"), "Good output per day", 9
     Set co = ws.ChartObjects.Add(ws.Range("B25").Left, ws.Range("B25").Top + 4, ws.Range("K1").Left - ws.Range("B1").Left, 220)
     co.Name = "chtDaily"
     With co.Chart
@@ -216,7 +219,7 @@ End Sub
 
 Private Sub BuildSpkForm(ByVal ws As Worksheet)
     Dim labels As Variant, i As Long
-    PrepSheet ws, "SPK form", Array(18, 16, 14, 12, 12, 12, 14)
+    PrepSheet ws, "SPK form", Array(18, 16, 14, 12, 12, 12, 14), , False
     ws.Range("B2").Value = "WORK ORDER (SPK)"
     ws.Range("B2").Font.Size = 18
     ws.Range("B2").Font.Bold = True
