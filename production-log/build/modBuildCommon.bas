@@ -133,6 +133,7 @@ Public Sub Kpi(ByVal labelCell As Range, ByVal label As String, ByVal fmt As Str
     End With
     If stripe < 0 Then Exit Sub
     Set card = labelCell.Resize(2, 2)
+    labelCell.Offset(1, 0).Resize(1, 2).Merge   ' a number never spills into the next cell: give it the card's width
     card.Interior.Color = C_BAND
     labelCell.Resize(2, 1).IndentLevel = 1
     With card.Borders(xlEdgeTop): .LineStyle = xlContinuous: .Color = C_CARD_LINE: .Weight = xlThin: End With

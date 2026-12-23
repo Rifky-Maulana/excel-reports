@@ -3,7 +3,7 @@
     python export_web.py <portfolio>/public/excel
 
 Writes the Python files, the pure-Python wheels they import, each project's sample input (files and a zip),
-the finished sample workbook with its summary, and a manifest. The website loads these as they are; never
+the finished sample workbook with its summary, a zip of the built files of the VBA projects, and a manifest. The website loads these as they are; never
 edit the copies by hand.
 """
 import importlib.util
@@ -22,6 +22,9 @@ PROJECTS = {  # folder -> sample file patterns, name of the finished sample work
     "supplier-quotes": (["*.xlsx", "*.csv"], "supplier-comparison-sample.xlsx"),
     "product-costing": (["*.xlsx"], "product-costing-sample.xlsx"),
     "bank-reconciliation": (["*.xlsx", "*.csv"], "bank-reconciliation-sample.xlsx"),
+}
+DOWNLOADS = {  # VBA projects: nothing runs in the browser, the built files are offered as one zip
+    "production-log": ["dist/Operator.xlsm", "dist/PPIC.xlsm", "dist/Production data.accdb"],
 }
 
 
@@ -66,6 +69,12 @@ def main():
         summary["fix_kinds"] = len(summary.get("fixes", []))
         (out / project / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
         samples[project] = [f.name for f in files]
+
+    for project, files in DOWNLOADS.items():
+        (out / project).mkdir(parents=True)
+        with zipfile.ZipFile(out / project / f"{project}-sample.zip", "w", zipfile.ZIP_DEFLATED) as z:
+            for f in files:
+                z.write(ROOT / project / f, f"{project}-sample/{Path(f).name}")
 
     manifest = {"py": py, "wheels": sorted(w.name for w in wheels.glob("*.whl")), "samples": samples}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
